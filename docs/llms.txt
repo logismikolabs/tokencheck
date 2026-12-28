@@ -1,0 +1,17 @@
+# tokencheck
+
+> Design-token and contrast checks for CI: validate aliases, catch CSS custom property drift, flag unused tokens, and test WCAG contrast pairs.
+
+- Repository: https://github.com/logismikolabs/tokencheck
+- Documentation: https://logismikolabs.github.io/tokencheck/
+- Releases: https://github.com/logismikolabs/tokencheck/releases
+- Maintainer: Logismiko Labs (https://logismikolabs.github.io/)
+
+## Install
+
+npm install https://github.com/logismikolabs/tokencheck/releases/download/v0.1.0/tokencheck-0.1.0.tgz
+
+## Quick CLI Usage
+
+npx tokencheck check --tokens tokens.json --css styles.css --pairs pairs.json --report tokencheck-report.md
+npx tokencheck contrast "#f8fafc" "#080d17"

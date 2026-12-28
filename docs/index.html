@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tokencheck: Design-Token and Contrast Checks | Logismiko Labs</title>
+  <meta name="description" content="Dependency-free design token and contrast checker: validate aliases, catch CSS custom property drift, flag unused tokens, and test WCAG contrast pairs in CI." />
+  <meta name="author" content="Logismiko Labs" />
+  <meta name="theme-color" content="#080d17" />
+  <link rel="canonical" href="https://logismikolabs.github.io/tokencheck/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="tokencheck: Logismiko Labs" />
+  <meta property="og:title" content="tokencheck: Design-Token and Contrast Checks" />
+  <meta property="og:description" content="Validate token aliases, CSS custom property drift, unused tokens, and WCAG contrast pairs." />
+  <meta property="og:url" content="https://logismikolabs.github.io/tokencheck/" />
+  <meta property="og:image" content="https://logismikolabs.github.io/tokencheck/assets/social-preview.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="tokencheck: Design-Token and Contrast Checks" />
+  <meta name="twitter:description" content="Validate token aliases, CSS custom property drift, unused tokens, and WCAG contrast pairs." />
+  <meta name="twitter:image" content="https://logismikolabs.github.io/tokencheck/assets/social-preview.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="#">
+        <img src="./favicon.svg" alt="" width="26" height="26" />
+        <span>tokencheck</span>
+        <span class="brand-pill">v0.1.0</span>
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu"><label for="nav-toggle" class="nav-toggle-btn">Menu</label>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#usage">Usage</a>
+        <a href="https://logismikolabs.github.io/">Logismiko Labs</a>
+        <a href="https://github.com/logismikolabs/tokencheck">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Logismiko Labs · Open Source</div>
+          <h1>Design tokens that stay honest.</h1>
+          <p class="lead">
+            A zero-dependency TypeScript CLI and library that validates token aliases, catches
+            CSS custom property drift, flags unused tokens, and measures WCAG contrast pairs.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#usage">Quick Start</a>
+            <a class="btn btn-ghost" href="https://github.com/logismikolabs/tokencheck/releases">Releases</a>
+            <a class="btn btn-ghost" href="https://github.com/logismikolabs/tokencheck">View Source</a>
+          </div>
+          <div class="install-box">
+            <code id="install-cmd">npm install https://github.com/logismikolabs/tokencheck/releases/download/v0.1.0/tokencheck-0.1.0.tgz</code>
+            <button class="copy-btn" type="button" onclick="copyInstall()">Copy</button>
+          </div>
+        </div>
+        <div class="hero-card">
+          <img src="../assets/social-preview.svg" alt="tokencheck by Logismiko Labs: design-token and contrast checks for CI" />
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>What It Checks</h2>
+          <p>Seven rules across token files, stylesheets, and real contrast pairs, with no dependencies to audit.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>Token Formats</h3>
+            <p>Reads W3C Design Tokens (<code>$value</code> and <code>$type</code>) and plain nested JSON token files.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Alias Resolution</h3>
+            <p>Follows <code>{alias}</code> references and reports unknown targets and cycles as errors.</p>
+          </article>
+          <article class="feature-card">
+            <h3>CSS Drift</h3>
+            <p>Maps token paths to kebab-case custom properties and reports tokens missing from the stylesheet, plus custom properties no token defines.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Unused Tokens</h3>
+            <p>With <code>--usage</code>, follows <code>var(--...)</code> references and aliases and flags tokens nothing consumes.</p>
+          </article>
+          <article class="feature-card">
+            <h3>WCAG Contrast</h3>
+            <p>Measures foreground and background pairs with WCAG 2.x maths, compositing translucent layers before measuring.</p>
+          </article>
+          <article class="feature-card">
+            <h3>CI Reports</h3>
+            <p>Terminal summary, Markdown report, JSON results, configurable <code>--fail-on</code>, and a one-off contrast helper command.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <h2>How It Works</h2>
+          <p>Point it at the token files, stylesheets, and pairs you already keep in the repository.</p>
+        </div>
+        <div class="pipe">
+          <article class="pipe-step">
+            <span class="pipe-num">Step 1</span>
+            <h3>Load tokens</h3>
+            <p>DTCG or plain nested JSON is flattened to dot-separated paths.</p>
+          </article>
+          <article class="pipe-step">
+            <span class="pipe-num">Step 2</span>
+            <h3>Resolve aliases</h3>
+            <p><code>{color.text.primary}</code> chains resolve once; missing targets and cycles are reported.</p>
+          </article>
+          <article class="pipe-step">
+            <span class="pipe-num">Step 3</span>
+            <h3>Check CSS and contrast</h3>
+            <p>Token paths map to custom properties; requested pairs are measured against their minimum ratio.</p>
+          </article>
+          <article class="pipe-step">
+            <span class="pipe-num">Step 4</span>
+            <h3>Report and fail</h3>
+            <p>A readable summary and Markdown report, with exit code 1 on error-level findings.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="usage" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Quick Start</h2>
+          <p>Install from source, then run the check against the files in your repository.</p>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span>Shell</span>
+            <span>CLI</span>
+          </div>
+          <pre><code>npm install
+npm run build
+node dist/cli.js check --tokens tokens.json --css styles.css --pairs pairs.json --report tokencheck-report.md
+node dist/cli.js contrast "#f8fafc" "#080d17"</code></pre>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span>TypeScript</span>
+            <span>API</span>
+          </div>
+          <pre><code>import { loadTokens, runChecks, formatMarkdown } from 'tokencheck';
+
+const tokens = loadTokens(JSON.parse(tokenJson), 'tokens.json');
+const result = runChecks({ tokens, pairs: [{ fg: 'color.text', bg: 'color.bg' }] });
+console.log(formatMarkdown(result));</code></pre>
+        </div>
+        <p>
+          Rules: <code>broken-alias</code>, <code>invalid-color</code>, <code>contrast-error</code>,
+          <code>contrast-failure</code>, <code>css-missing</code>, <code>css-extra</code>, and
+          <code>unused-token</code>. Limits, supported colour syntaxes, and alpha handling are documented in the
+          <a href="https://github.com/logismikolabs/tokencheck#readme">README</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div>
+        <strong>tokencheck</strong> by <a href="https://logismikolabs.github.io/">Logismiko Labs</a> · MIT License
+      </div>
+      <div>
+        <a href="./llms.txt">llms.txt</a> ·
+        <a href="https://github.com/logismikolabs/tokencheck">GitHub</a> ·
+        <a href="https://github.com/logismikolabs/tokencheck/releases">Releases</a> ·
+        <a href="mailto:logismikolabs@gmail.com">logismikolabs@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function copyInstall() {
+      const text = document.getElementById('install-cmd').textContent;
+      navigator.clipboard?.writeText(text);
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+    }
+  </script>
+</body>
+</html>
