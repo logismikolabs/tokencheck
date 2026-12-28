@@ -1,0 +1,35 @@
+name: Remove staged placeholders
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unpublish-stage.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  unpublish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Unpublish the 0.0.0-stage placeholders
+        if: env.NODE_AUTH_TOKEN != ''
+        run: |
+          for name in a11ycheck ci-audit contractcheck localecheck promptcheck tokencheck visualqa-mcp; do
+            PKG="@logismikolabs/${name}"
+            if npm view "${PKG}@0.0.0-stage" version >/dev/null 2>&1; then
+              npm unpublish "${PKG}@0.0.0-stage" --force
+              echo "Unpublished ${PKG}@0.0.0-stage"
+            else
+              echo "${PKG}@0.0.0-stage not found"
+            fi
+          done
