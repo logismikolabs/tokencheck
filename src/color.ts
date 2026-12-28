@@ -140,9 +140,10 @@ function parseHslFunction(body: string): Rgba | null {
   return { r: rgb.r, g: rgb.g, b: rgb.b, a };
 }
 
-/** Parse a CSS colour written as hex, rgb()/rgba(), or hsl()/hsla(). */
+/** Parse a CSS colour written as hex, rgb()/rgba(), hsl()/hsla(), or transparent. */
 export function parseColor(input: string): Rgba | null {
   const text = input.trim().toLowerCase();
+  if (text === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
   if (text.startsWith('#')) return parseHex(text);
   const rgb = /^rgba?\(([^)]+)\)$/.exec(text);
   if (rgb) return parseRgbFunction(rgb[1]!);

@@ -17,6 +17,8 @@ describe('parseColor', () => {
     expect(parseColor('rgba(0, 0, 0, 0.25)')?.a).toBeCloseTo(0.25, 5);
     expect(parseColor('hsl(0 100% 50%)')).toEqual({ r: 255, g: 0, b: 0, a: 1 });
     expect(parseColor('hsl(120deg, 100%, 50%)')).toEqual({ r: 0, g: 255, b: 0, a: 1 });
+    expect(parseColor('transparent')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    expect(parseColor('TRANSPARENT')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
   });
 
   it('returns null for unsupported formats', () => {
@@ -61,6 +63,17 @@ describe('css scanning', () => {
   it('collects var() references from arbitrary source text', () => {
     const usage = collectVarUsage('style="color: var(--color-text)"');
     expect(usage.has('--color-text')).toBe(true);
+  });
+
+  it('ignores declarations and references inside comments', () => {
+    const scan = scanCss(
+      ':root { /* --old-bg: #000; */ --color-bg: #080d17; /* var(--retired) */ } .a { color: var(--color-bg); }',
+    );
+    expect(scan.vars.get('--color-bg')).toBe('#080d17');
+    expect(scan.vars.has('--old-bg')).toBe(false);
+    expect([...scan.usage]).toEqual(['--color-bg']);
+    expect(collectVarUsage('/* var(--old) */ color: var(--live);').has('--old')).toBe(false);
+    expect(collectVarUsage('/* var(--old) */ color: var(--live);').has('--live')).toBe(true);
   });
 });
 
