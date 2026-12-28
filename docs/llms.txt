@@ -9,7 +9,7 @@
 
 ## Install
 
-npm install https://github.com/logismikolabs/tokencheck/releases/download/v0.1.0/tokencheck-0.1.0.tgz
+npm install -D @logismikolabs/tokencheck
 
 ## Quick CLI Usage
 

@@ -35,6 +35,7 @@
         <a href="#features">Features</a>
         <a href="#workflow">Workflow</a>
         <a href="#usage">Usage</a>
+        <a href="#playground">Playground</a>
         <a href="https://logismikolabs.github.io/">Logismiko Labs</a>
         <a href="https://github.com/logismikolabs/tokencheck">GitHub</a>
       </nav>
@@ -57,7 +58,7 @@
             <a class="btn btn-ghost" href="https://github.com/logismikolabs/tokencheck">View Source</a>
           </div>
           <div class="install-box">
-            <code id="install-cmd">npm install https://github.com/logismikolabs/tokencheck/releases/download/v0.1.0/tokencheck-0.1.0.tgz</code>
+            <code id="install-cmd">npm install -D @logismikolabs/tokencheck</code>
             <button class="copy-btn" type="button" onclick="copyInstall()">Copy</button>
           </div>
         </div>
@@ -154,7 +155,7 @@ node dist/cli.js contrast "#f8fafc" "#080d17"</code></pre>
             <span>TypeScript</span>
             <span>API</span>
           </div>
-          <pre><code>import { loadTokens, runChecks, formatMarkdown } from 'tokencheck';
+          <pre><code>import { loadTokens, runChecks, formatMarkdown } from '@logismikolabs/tokencheck';
 
 const tokens = loadTokens(JSON.parse(tokenJson), 'tokens.json');
 const result = runChecks({ tokens, pairs: [{ fg: 'color.text', bg: 'color.bg' }] });
@@ -166,6 +167,60 @@ console.log(formatMarkdown(result));</code></pre>
           <code>unused-token</code>. Limits, supported colour syntaxes, and alpha handling are documented in the
           <a href="https://github.com/logismikolabs/tokencheck#readme">README</a>.
         </p>
+      </div>
+    </section>
+
+    <section id="playground" class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <h2>Contrast Playground</h2>
+          <p>Pick a foreground and background colour to see the WCAG 2.x contrast ratio, computed in your browser with the same maths as the CLI.</p>
+        </div>
+        <div class="playground">
+          <div class="pg-preview" id="pg-preview" style="background:#080d17;color:#f8fafc" aria-hidden="true">
+            <span class="pg-sample">Sample text Aa</span>
+          </div>
+          <div class="pg-panel">
+            <div class="pg-fields">
+              <div class="pg-field">
+                <label class="pg-label" for="pg-fg">Foreground hex</label>
+                <div class="pg-controls">
+                  <input type="color" id="pg-fg-picker" value="#f8fafc" aria-label="Foreground colour picker" />
+                  <input class="pg-hex" type="text" id="pg-fg" value="#f8fafc" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="9" aria-describedby="pg-fg-error" />
+                </div>
+                <p class="pg-error" id="pg-fg-error" hidden></p>
+              </div>
+              <div class="pg-field">
+                <label class="pg-label" for="pg-bg">Background hex</label>
+                <div class="pg-controls">
+                  <input type="color" id="pg-bg-picker" value="#080d17" aria-label="Background colour picker" />
+                  <input class="pg-hex" type="text" id="pg-bg" value="#080d17" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="9" aria-describedby="pg-bg-error" />
+                </div>
+                <p class="pg-error" id="pg-bg-error" hidden></p>
+              </div>
+            </div>
+            <div class="pg-live" id="pg-live" hidden>
+              <p class="pg-ratio" aria-live="polite">Contrast ratio <strong id="pg-ratio-value">18.58:1</strong></p>
+              <table class="pg-results">
+                <caption>WCAG results for the current pair</caption>
+                <thead>
+                  <tr><th scope="col">Text size</th><th scope="col">AA</th><th scope="col">AAA</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Normal text</th><td id="pg-aa-normal" data-state="pass">pass</td><td id="pg-aaa-normal" data-state="pass">pass</td></tr>
+                  <tr><th scope="row">Large text</th><td id="pg-aa-large" data-state="pass">pass</td><td id="pg-aaa-large" data-state="pass">pass</td></tr>
+                </tbody>
+              </table>
+              <div class="pg-actions">
+                <button type="button" class="btn btn-primary" id="pg-copy">Copy contrast command</button>
+              </div>
+              <p class="pg-note" id="pg-note" role="status" aria-live="polite"></p>
+            </div>
+            <noscript>
+              <p class="pg-fallback">JavaScript is off, so the playground is showing the default pair: <code>#f8fafc</code> on <code>#080d17</code>. That pair passes WCAG AA and AAA for both normal and large text. Run <code>tokencheck contrast "#f8fafc" "#080d17"</code> for the exact ratio.</p>
+            </noscript>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -192,6 +247,188 @@ console.log(formatMarkdown(result));</code></pre>
       btn.textContent = 'Copied!';
       setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
     }
+  </script>
+  <script>
+    (function () {
+      var root = document.getElementById('playground');
+      if (!root) return;
+      var fgInput = document.getElementById('pg-fg');
+      var bgInput = document.getElementById('pg-bg');
+      var fgPicker = document.getElementById('pg-fg-picker');
+      var bgPicker = document.getElementById('pg-bg-picker');
+      var fgError = document.getElementById('pg-fg-error');
+      var bgError = document.getElementById('pg-bg-error');
+      var preview = document.getElementById('pg-preview');
+      var live = document.getElementById('pg-live');
+      var ratioValue = document.getElementById('pg-ratio-value');
+      var aaNormal = document.getElementById('pg-aa-normal');
+      var aaaNormal = document.getElementById('pg-aaa-normal');
+      var aaLarge = document.getElementById('pg-aa-large');
+      var aaaLarge = document.getElementById('pg-aaa-large');
+      var copyBtn = document.getElementById('pg-copy');
+      var note = document.getElementById('pg-note');
+
+      // Same maths as src/color.ts: parseHex, composite, relativeLuminance, contrastRatio.
+      function parseHex(value) {
+        var match = /^#([0-9a-f]+)$/i.exec(value.trim());
+        if (!match) return null;
+        var hex = match[1];
+        var r;
+        var g;
+        var b;
+        var a = 1;
+        if (hex.length === 3 || hex.length === 4) {
+          r = parseInt(hex[0] + hex[0], 16);
+          g = parseInt(hex[1] + hex[1], 16);
+          b = parseInt(hex[2] + hex[2], 16);
+          if (hex.length === 4) a = parseInt(hex[3] + hex[3], 16) / 255;
+        } else if (hex.length === 6 || hex.length === 8) {
+          r = parseInt(hex.slice(0, 2), 16);
+          g = parseInt(hex.slice(2, 4), 16);
+          b = parseInt(hex.slice(4, 6), 16);
+          if (hex.length === 8) a = parseInt(hex.slice(6, 8), 16) / 255;
+        } else {
+          return null;
+        }
+        return { r: r, g: g, b: b, a: a };
+      }
+
+      function composite(fg, bg) {
+        var alpha = Math.max(0, Math.min(1, fg.a));
+        return {
+          r: Math.round(fg.r * alpha + bg.r * (1 - alpha)),
+          g: Math.round(fg.g * alpha + bg.g * (1 - alpha)),
+          b: Math.round(fg.b * alpha + bg.b * (1 - alpha)),
+          a: 1
+        };
+      }
+
+      function relativeLuminance(color) {
+        function channel(value) {
+          var c = value / 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+      }
+
+      function contrastRatio(foreground, background) {
+        var opaqueBackground = background.a < 1 ? composite(background, { r: 255, g: 255, b: 255, a: 1 }) : background;
+        var fg = foreground.a < 1 ? composite(foreground, opaqueBackground) : foreground;
+        var l1 = relativeLuminance(fg);
+        var l2 = relativeLuminance(opaqueBackground);
+        var lighter = Math.max(l1, l2);
+        var darker = Math.min(l1, l2);
+        return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      function pickerValue(hex) {
+        var color = parseHex(hex);
+        if (!color) return null;
+        function byte(value) {
+          return ('0' + Math.round(value).toString(16)).slice(-2);
+        }
+        return '#' + byte(color.r) + byte(color.g) + byte(color.b);
+      }
+
+      function setVerdict(el, passes) {
+        el.textContent = passes ? 'pass' : 'fail';
+        el.setAttribute('data-state', passes ? 'pass' : 'fail');
+      }
+
+      function setError(input, errorEl, message) {
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          errorEl.textContent = message;
+          errorEl.hidden = false;
+        } else {
+          input.removeAttribute('aria-invalid');
+          errorEl.textContent = '';
+          errorEl.hidden = true;
+        }
+      }
+
+      var state = {
+        fgText: fgInput.value.trim(),
+        bgText: bgInput.value.trim(),
+        fg: parseHex(fgInput.value) || { r: 248, g: 250, b: 252, a: 1 },
+        bg: parseHex(bgInput.value) || { r: 8, g: 13, b: 23, a: 1 }
+      };
+
+      function render() {
+        var ratio = contrastRatio(state.fg, state.bg);
+        preview.style.color = state.fgText;
+        preview.style.backgroundColor = state.bgText;
+        ratioValue.textContent = ratio.toFixed(2) + ':1';
+        setVerdict(aaNormal, ratio + 1e-9 >= 4.5);
+        setVerdict(aaaNormal, ratio + 1e-9 >= 7);
+        setVerdict(aaLarge, ratio + 1e-9 >= 3);
+        setVerdict(aaaLarge, ratio + 1e-9 >= 4.5);
+      }
+
+      function onHexInput(which) {
+        var input = which === 'fg' ? fgInput : bgInput;
+        var picker = which === 'fg' ? fgPicker : bgPicker;
+        var errorEl = which === 'fg' ? fgError : bgError;
+        var value = input.value.trim();
+        var color = parseHex(value);
+        if (!color) {
+          setError(input, errorEl, 'Enter a hex colour such as #f8fafc.');
+          return;
+        }
+        setError(input, errorEl, '');
+        picker.value = pickerValue(value);
+        if (which === 'fg') {
+          state.fgText = value;
+          state.fg = color;
+        } else {
+          state.bgText = value;
+          state.bg = color;
+        }
+        render();
+      }
+
+      function onPickerInput(which) {
+        var input = which === 'fg' ? fgInput : bgInput;
+        var picker = which === 'fg' ? fgPicker : bgPicker;
+        var errorEl = which === 'fg' ? fgError : bgError;
+        input.value = picker.value;
+        setError(input, errorEl, '');
+        if (which === 'fg') {
+          state.fgText = picker.value;
+          state.fg = parseHex(picker.value);
+        } else {
+          state.bgText = picker.value;
+          state.bg = parseHex(picker.value);
+        }
+        render();
+      }
+
+      fgInput.addEventListener('input', function () { onHexInput('fg'); });
+      bgInput.addEventListener('input', function () { onHexInput('bg'); });
+      fgPicker.addEventListener('input', function () { onPickerInput('fg'); });
+      bgPicker.addEventListener('input', function () { onPickerInput('bg'); });
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var command = 'tokencheck contrast "' + state.fgText + '" "' + state.bgText + '"';
+          function confirmCopy() {
+            copyBtn.textContent = 'Copied!';
+            note.textContent = 'Copied ' + command;
+            setTimeout(function () { copyBtn.textContent = 'Copy contrast command'; }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(command).then(confirmCopy, function () {
+              note.textContent = command;
+            });
+          } else {
+            note.textContent = command;
+          }
+        });
+      }
+
+      live.hidden = false;
+      render();
+    })();
   </script>
 </body>
 </html>

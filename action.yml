@@ -1,0 +1,23 @@
+name: 'tokencheck'
+description: 'Design-token and contrast checks for CI: aliases, CSS custom property drift, unused tokens and WCAG contrast pairs'
+author: 'Logismiko Labs'
+branding:
+  icon: 'droplet'
+  color: 'teal'
+
+inputs:
+  args:
+    description: 'Arguments passed to the tokencheck CLI'
+    required: false
+    default: 'check'
+  version:
+    description: 'Version of @logismikolabs/tokencheck to run'
+    required: false
+    default: 'latest'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run tokencheck
+      shell: bash
+      run: npx --yes @logismikolabs/tokencheck@${{ inputs.version }} ${{ inputs.args }}

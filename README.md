@@ -39,10 +39,16 @@
 
 ## Installation
 
-Install directly from the latest GitHub Release (no npm registry or auth required):
+Install from npm:
 
 ```bash
-npm install https://github.com/logismikolabs/tokencheck/releases/download/v0.1.0/tokencheck-0.1.0.tgz
+npm install -D @logismikolabs/tokencheck
+```
+
+Or run it without installing it first:
+
+```bash
+npx @logismikolabs/tokencheck --help
 ```
 
 Or run directly from source:
@@ -56,6 +62,16 @@ node dist/cli.js --help
 ```
 
 The package publishes a `tokencheck` bin when installed.
+
+## GitHub Actions
+
+```yaml
+- uses: logismikolabs/tokencheck@v0.1.0
+  with:
+    args: check --tokens tokens.json --css styles.css --pairs pairs.json --report tokencheck-report.md
+```
+
+`args` is passed straight to the `tokencheck` CLI, and `version` selects the npm release to run (default `latest`).
 
 ## Quick start
 
@@ -111,7 +127,7 @@ When `--css` is passed, each token is expected to have that custom property decl
 ## Library
 
 ```ts
-import { loadTokens, runChecks, formatMarkdown } from 'tokencheck';
+import { loadTokens, runChecks, formatMarkdown } from '@logismikolabs/tokencheck';
 
 const tokens = loadTokens(JSON.parse(tokenJson), 'tokens.json');
 const result = runChecks({ tokens, pairs: [{ fg: 'color.text', bg: 'color.bg' }] });

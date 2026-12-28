@@ -1,5 +1,8 @@
 {
-  "name": "tokencheck",
+  "name": "@logismikolabs/tokencheck",
+  "publishConfig": {
+    "access": "public"
+  },
   "version": "0.1.0",
   "description": "Design-token and contrast checks for CI: validate aliases, catch CSS custom property drift, flag unused tokens, and test WCAG contrast pairs.",
   "type": "module",
