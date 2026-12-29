@@ -151,6 +151,7 @@ Exports: `loadTokens`, `resolveTokens`, `tokenCssVar`, `scanCss`, `collectVarUsa
 - [Web Design System](https://github.com/logismikolabs/web-design-system): framework-free Custom Elements on shared brand tokens.
 - Writing: [The zero-dependency web design system](https://logismikolabs.com/writing/web-design-system-zero-dependencies.html) and [Visual testing dark mode](https://logismikolabs.com/writing/visual-testing-dark-mode.html).
 - [Logismiko Labs](https://github.com/logismikolabs): the other open-source tools and standards from this studio.
+- Need help fixing what these checks find? See [Logismiko Labs services](https://logismikolabs.com/#services).
 
 ## Development
 
